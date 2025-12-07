@@ -1,0 +1,42 @@
+# Define the compiler for C codes (Serial, OpenMP, MPI)
+CC = gcc
+
+# Define the CUDA compiler
+NVCC = nvcc
+
+# Define necessary flags
+CFLAGS = -lm
+OMPFLAGS = -fopenmp
+MPICFLAGS = -lm
+
+# --- TARGETS ---
+
+all: serial omp mpi cuda
+
+# 1. Serial Implementation
+serial: Serial/mm_serial.c
+	$(CC) -o Serial/serial.exe Serial/mm_serial.c $(CFLAGS)
+	@echo "--- Compiled Serial ---"
+
+# 2. OpenMP Implementation
+omp: OpenMP/mm_omp.c
+	$(CC) -o OpenMP/omp.exe OpenMP/mm_omp.c $(CFLAGS) $(OMPFLAGS)
+	@echo "--- Compiled OpenMP ---"
+
+# 3. MPI Implementation
+mpi: MPI/mm_mpi.c
+	mpicc -o MPI/mpi.exe MPI/mm_mpi.c $(MPICFLAGS)
+	@echo "--- Compiled MPI ---"
+
+# 4. CUDA Implementation
+cuda: CUDA/mm_cuda.cu
+	$(NVCC) -o CUDA/cuda.exe CUDA/mm_cuda.cu
+	@echo "--- Compiled CUDA ---"
+
+# --- CLEANUP ---
+clean:
+	rm -f Serial/*.exe
+	rm -f OpenMP/*.exe
+	rm -f MPI/*.exe
+	rm -f CUDA/*.exe
+	@echo "--- Cleaned all executables ---"
